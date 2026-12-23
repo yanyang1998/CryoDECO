@@ -107,11 +107,14 @@ class Clustering_tool:
                    ):
         features_data = features_data[self.current_inds]
         # features_data_norm = features_data / (np.linalg.norm(features_data, axis=1)[:, None] + 1e-10)
+        init = self.centers
         if downsample_dim is None:
             downsample_dim = self.clustering_dim
         time_start = time.time()
         if downsample_dim is not None and features_data.shape[-1] > downsample_dim:
             # print('UMAP start')
+            # A new PCA/UMAP fit has its own coordinates, even at the same dimension.
+            init = 'k-means++'
             if downsample_type.lower() == 'pca':
                 print('PCA start')
                 pca = PCA(n_components=downsample_dim)
@@ -191,8 +194,8 @@ class Clustering_tool:
             else:
                 print('(Clustering) k-means++ start')
                 n_clusters = self.n_clusters
-            clustering_method = MiniBatchKMeans(n_clusters=n_clusters, init=self.centers, init_size=10000,
-                                                n_init=10 if isinstance(self.centers, str) else 'auto', )
+            clustering_method = MiniBatchKMeans(n_clusters=n_clusters, init=init, init_size=10000,
+                                                n_init=10 if isinstance(init, str) else 'auto', )
             clustering_method.fit(features_data_umap_norm, )
             labels = clustering_method.labels_
             centers = clustering_method.cluster_centers_
